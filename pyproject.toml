@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "road-ai-industry4"
+version = "0.1.0"
+description = "Badanie uczenia ze wzmocnieniem w scenariuszach ruchu drogowego highway-env"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "gymnasium>=1.0,<2",
+    "highway-env>=1.12.1,<2",
+    "stable-baselines3>=2.6,<3",
+    "numpy>=1.24,<3",
+    "moviepy>=2,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.9,<1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100

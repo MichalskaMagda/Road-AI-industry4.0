@@ -218,3 +218,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Road-AI local experiment data and model checkpoints
+/runs/
+/models/
+/data/raw/
+/data/processed/
