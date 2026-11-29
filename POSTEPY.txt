@@ -1,0 +1,121 @@
+DZIENNIK POSTEPOW PROJEKTU ROAD AI
+=================================
+
+Zasada pracy: raport PDF jest zrodlem prawdy dla zakresu i metodyki. Przed
+zmiana pytan badawczych, scenariuszy, kryteriow sukcesu, funkcji nagrody lub
+dodaniem nowego kierunku projektu nalezy skonsultowac pomysl z uzytkownikiem.
+Wartosci liczbowe niepodane w raporcie pozostaja parametrami roboczymi.
+
+
+2026-11-29 - przeglad projektu, PDF i bibliografii
+--------------------------------------------------
+
+CEL I PLAN BADAN (wg PDF)
+- Zbadac decyzje pojazdu autonomicznego w scenariuszach drogowych, szczegolnie
+  wlaczanie sie z pasa rozbiegowego i zjazd z autostrady, z uzyciem highway-env.
+- Porownac DQN i PPO; uwzglednic polityki losowa/regulowa jako punkty odniesienia.
+- Zbadac kompromis miedzy szybkoscia a bezpieczenstwem/przestrzeganiem regul,
+  wplyw dostepnosci informacji (m.in. see_behind), zageszczenia ruchu i
+  generalizacji do scenariuszy niewidzianych podczas treningu.
+- Raportowac osobno sukces manewru, kolizje/naruszenia, predkosc i czas/steps;
+  sama suma nagrod nie wystarczy do oceny.
+- Scenariusze robocze z raportu: merge_light, merge_dense, exit_light,
+  exit_dense, full, jam.
+
+STAN TECHNICZNY
+- Repozytorium ma modularny szkielet: konfiguracja i srodowiska, agenci,
+  trening, ewaluacja, CLI, testy oraz instrukcje instalacji dla Windows.
+- Dzialaja sciezki DQN/PPO i ewaluacja z eksportem metryk epizodow do
+  runs/results.csv. Zaleznosci sa opisane w requirements.txt, setup.ps1 tworzy
+  lokalne srodowisko .venv.
+- Wczesniejsza walidacja: 8 testow, Ruff i pip check; krotkie treningi i
+  ewaluacje DQN/PPO oraz reset i krok dla wszystkich 6 konfiguracji.
+- Parametry liczby pojazdow i dlugosci odcinkow w config.py sa robocze:
+  PDF okresla je wzglednie, nie podaje dokladnych wartosci.
+- full i jam korzystaja obecnie ze standardowego highway-v0. Nie sa jeszcze
+  pelna implementacja pelnego przejazdu ani korka o ustalonej definicji.
+- Opcja ewaluacji --render ustawia tryb human. Wykonano test reset/krok
+  srodowiska w tym trybie; nie potwierdzono wizualnie okna na pulpicie.
+  Render nie zapisuje filmu ani obrazow. CSV przechowuje tylko metryki.
+
+BIBLIOGRAFIA - PRZEGLAD ORIENTACYJNY
+- [1]-[7]: prace o RL dla wlaczania sie do ruchu i koordynacji pojazdow;
+  obejmuja ruch mieszany, sterowanie ciagle, lagodnosc jazdy, koordynacje
+  wieloagentowa oraz uczenie z demonstracji ekspertow. [7] dotyczy jazdy
+  miejskiej/ronda, wiec jest inspiracja metodologiczna, nie bezposrednim
+  odpowiednikiem naszego scenariusza.
+- [1] Chen i in., arXiv:2105.05701: wieloagentowe RL dla wlaczania na pas
+  autostrady w ruchu mieszanym.
+- [2] Schulman i in., arXiv:1707.06347: PPO, algorytm porownywany w projekcie.
+- [3] Nassef i in., DOI 10.1109/JIOT.2020.3017931: koordynacja wlaczania
+  pojazdow polaczonych z uzyciem DRL.
+- [4] Lin, McPhee i Azad, arXiv:1909.12967: DDPG i kompromis miedzy
+  unikaniem kolizji a ograniczaniem szarpniecia pojazdu.
+- [5] Nakka i in., arXiv:2109.11672: wieloagentowa koordynacja pojazdow
+  polaczonych; cel obejmuje plynniejszy ruch bez stop-and-go.
+- [6] Schester i Ortiz, praca o wlaczaniu do ruchu z ciaglymi przestrzeniami
+  stanu i akcji; DOI w PDF wymaga sprawdzenia. Rekord OpenAlex dla tego tytulu
+  wskazuje DOI 10.1109/IV48863.2021.9575676.
+- [7] Liu i in., arXiv:2102.09243: laczenie RL z demonstracjami eksperta;
+  w opisie pracy dotyczy miejskiego scenariusza ronda. Rekord pracy wskazuje
+  DOI 10.1109/IV51971.2022.9827073; sprawdzic zapis w PDF przed korekta.
+- [8]-[11]: materialy podstawowe o RL, uczeniu glebokim, procesach
+  decyzyjnych i podejmowaniu decyzji w warunkach niepewnosci.
+- [12]-[15]: przyklady implementacyjne, srodowiska i materialy o RL w
+  autonomicznej jezdzie; traktowac jako uzupelnienie, nie zamiennik badan.
+- [16]-[18]: oficjalne repozytoria/dokumentacja Stable-Baselines3 i
+  highway-env; zrodla praktyczne dla implementacji i API.
+- [19]: Basal jako opcjonalny baseline regulowy/heurystyczny; nie jest
+  wymagany w obecnym szkielecie.
+- To jest przeglad orientacyjny, nie pelna analiza wszystkich publikacji.
+  Nie poprawiano wpisow bibliograficznych bez konsultacji i sprawdzenia ich
+  bezposrednio w PDF.
+
+OTWARTE SPRAWY / OSTRZEZENIA
+- Przed raportowaniem wynikow trzeba ustalic sukces dla full/jam oraz
+  precyzyjne, porownywalne warunki eksperymentow, liczbe seedow i epizodow.
+- Zweryfikowac DOI pozycji [6] i [7] bezposrednio z PDF/bibliografia.
+- W runs/results.csv sa powtorzone rekordy merge_light,dqn,seed=0,episode=1
+  (ten sam wynik wystepuje trzykrotnie). Nie usuwac ich bez ustalenia
+  pochodzenia; CSV jest dopisywany, nie czyszczony automatycznie.
+- Zapis renderu do MP4 zostal dodany; opis wdrozenia jest w kolejnym wpisie.
+
+
+2026-11-29 - zapis renderu do MP4
+---------------------------------
+
+- Dodano opcje ewaluacji --record-video. Kazdy epizod jest nagrywany jako
+  osobny plik MP4 do unikalnego podfolderu runs/videos/.
+- Nagrywanie korzysta z render_mode rgb_array; dotychczasowe --render nadal
+  sluzy do wyswietlania na zywo. Nie mozna wlaczyc obu opcji naraz.
+- Dodano moviepy do zaleznosci projektu, testy dla konfiguracji nagrywania
+  oraz przyklad uzycia w README.
+- Pliki z wynikami i nagraniami zostaja lokalne: .gitignore juz ignoruje
+  caly katalog /runs/. Kod i zaleznosc trafiaja do galezi; video nie.
+
+
+2026-11-29 - korekta scenariusza Merge
+-------------------------------------
+
+- Weryfikacja kodu highway-env wykazala, ze poprzednie merge-generic-v1
+  kontrolowalo auto juz jadace po autostradzie; auto z rampy bylo ruchem
+  niekontrolowanym. Klip z checkpointu 128 krokow byl tylko testem zapisu MP4,
+  nie demonstracja wjazdu agenta. Nie nalezy go traktowac jako wyniku projektu.
+- Po uzgodnieniu z uzytkownikiem merge_light i merge_dense przechodza na wlasne
+  road-ai-merge-v0: kontrolowany agent startuje na pasie rozbiegowym i moze
+  zmienic pas na autostrade.
+- Uzgodnione bazowe kryterium: bezkolizyjny wjazd na pas autostrady w strefie
+  laczenia = +1; kolizja albo koniec rampy bez wjazdu = -1. Predkosc i dlugosc
+  epizodu sa metrykami, nie skladnikami tej nagrody.
+- Ocena w CSV raportuje is_success dla obu scenariuszy Merge. Nowe checkpointy
+  uzywaja podfolderu ego-on-ramp-v1, a wyniki Merge trafiaja do
+  runs/merge_ramp_results.csv, aby nie mieszac ich ze starymi wynikami.
+- Dodano test bezpiecznego wjazdu sterowanego akcja oraz test niepowodzenia
+  po dojechaniu do konca rampy bez zmiany pasa. Wymaga jeszcze pelnego treningu
+  i oceny wielu seedow; testowy checkpoint nie dowodzi skutecznosci algorytmu.
+- 13 testow, Ruff i pip check przechodza. Dodatkowy test z prostym sterownikiem
+  sprawdzil fizyczny wjazd: sukces=True, 0 kolizji, 12 krokow; powstalo
+  lokalne nagranie diagnostyczne. To nie jest polityka DQN ani wynik badawczy.
+- Proba treningu DQN na CPU do 100000 krokow zostala przerwana po ok. 120 s
+  przy ok. 1450 krokach; nie powstal kompletny checkpoint. Skutecznosc
+  wytrenowanego agenta trzeba sprawdzic po pelnym, uzgodnionym treningu.
